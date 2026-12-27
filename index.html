@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Помощь дальтоникам — симулятор</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+        .upload-box { border: 2px dashed #aaa; padding: 1.5rem; text-align: center; margin-bottom: 1.5rem; }
+        select, button { padding: 0.5rem; font-size: 1rem; }
+        .result { margin-top: 1.5rem; }
+        .result img { max-width: 100%; border: 1px solid #ddd; }
+        .variants { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+        .variant { flex: 1 1 200px; text-align: center; }
+        .variant img { width: 100%; }
+    </style>
+</head>
+<body>
+    <h1>Помощь дальтоникам</h1>
+    <p>Загрузите изображение и выберите тип дальтонизма.</p>
+
+    <form id="uploadForm" enctype="multipart/form-data">
+        <div class="upload-box">
+            <input type="file" name="image" accept="image/*" required>
+        </div>
+        <label>Тип дальтонизма:
+            <select name="type">
+                <option value="protan">Протанопия (красный)</option>
+                <option value="deutan">Дейтеранопия (зелёный)</option>
+                <option value="tritan">Тританопия (синий)</option>
+            </select>
+        </label>
+        <button type="submit">Показать</button>
+    </form>
+
+    <div class="result" id="result"></div>
+    <div class="variants" id="variants"></div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const res = await fetch('/process', { method: 'POST', body: formData });
+            if (!res.ok) { alert('Ошибка обработки'); return; }
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            document.getElementById('result').innerHTML =
+                `<h3>Результат</h3><img src="${url}" alt="Симуляция">`;
+        });
+    </script>
+</body>
+</html>
